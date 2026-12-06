@@ -1,0 +1,38 @@
+{
+  "_comment": "End-to-end tolerance spec for FATES-HYDRO CI. Semantics mirror reference/hydro_reference.json: |a-b| <= atol + rtol*|b|. Restart variables should use the tightest tolerances; history variables looser. Tighten/loosen after observing baseline noise from the reference run - document any loosening in the commit message. File globs match by basename anywhere under the compared directories.",
+  "files": [
+    {
+      "glob": "*.r.*.nc",
+      "variables": {
+        "fates_hydro_th_ag":          { "atol": 1e-12, "rtol": 1e-9 },
+        "fates_hydro_th_troot":       { "atol": 1e-12, "rtol": 1e-9 },
+        "fates_hydro_th_aroot":       { "atol": 1e-12, "rtol": 1e-9 },
+        "fates_hydro_liqvol_shell":   { "atol": 1e-12, "rtol": 1e-9 },
+        "fates_hydro_recruit_h2o":    { "atol": 1e-12, "rtol": 1e-9 },
+        "fates_hydro_dead_h2o":       { "atol": 1e-12, "rtol": 1e-9 },
+        "fates_hydro_growturn_err":   { "atol": 1e-12, "rtol": 1e-9 },
+        "fates_hydro_hydro_err":      { "atol": 1e-12, "rtol": 1e-9 },
+        "fates_errh2o":               { "atol": 1e-12, "rtol": 1e-9 }
+      }
+    },
+    {
+      "glob": "*.h0.*.nc",
+      "variables": {
+        "FATES_SAPFLOW":                        { "atol": 1e-10, "rtol": 1e-8 },
+        "FATES_TRAN_SZPF":                      { "atol": 1e-10, "rtol": 1e-8 },
+        "FATES_BTRAN_SZPF":                     { "atol": 1e-10, "rtol": 1e-8 },
+        "FATES_STEM_CONDFRAC_SZPF":             { "atol": 1e-10, "rtol": 1e-8 },
+        "FATES_LEAF_CONDFRAC_SZPF":             { "atol": 1e-10, "rtol": 1e-8 },
+        "FATES_ABSROOT_CONDFRAC_SZPF":          { "atol": 1e-10, "rtol": 1e-8 },
+        "FATES_TRANSROOT_CONDFRAC_SZPF":        { "atol": 1e-10, "rtol": 1e-8 },
+        "FATES_LEAF_H2OPOT_SZPF":               { "atol": 1e-8,  "rtol": 1e-8 },
+        "FATES_STEM_H2OPOT_SZPF":               { "atol": 1e-8,  "rtol": 1e-8 },
+        "FATES_LEAF_H2O_SZPF":                  { "atol": 1e-10, "rtol": 1e-8 },
+        "FATES_STEM_H2O_SZPF":                  { "atol": 1e-10, "rtol": 1e-8 },
+        "FATES_ABSROOT_H2O_SZPF":               { "atol": 1e-10, "rtol": 1e-8 },
+        "FATES_TRANSROOT_H2O_SZPF":             { "atol": 1e-10, "rtol": 1e-8 },
+        "FATES_ROOTUPTAKE":                     { "atol": 1e-10, "rtol": 1e-8 }
+      }
+    }
+  ]
+}
