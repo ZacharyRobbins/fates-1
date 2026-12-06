@@ -68,7 +68,7 @@ def main():
         libname = "libfates_hydro_bench.dylib"
     else:
         libname = "libfates_hydro_bench.so"
-    cmd = ([args.fc, "-shared", "-fPIC", "-O2", "-J", str(BUILD), "-I", str(BUILD),
+    cmd = ([args.fc, "-shared", "-fPIC", "-O2", "-Wno-line-truncation", "-J", str(BUILD), "-I", str(BUILD),
             "-o", str(BUILD / libname)] + [str(s) for s in sources])
     print("+", " ".join(cmd))
     subprocess.check_call(cmd)
