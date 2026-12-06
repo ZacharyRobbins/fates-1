@@ -1,0 +1,87 @@
+# Standalone GitLab CI for the FATES-HYDRO functional unit testing harness.
+# Separate from any HLM (E3SM/CTSM) case-build pipeline: this file only
+# builds and runs the fast, self-contained WTF kernel tests.
+#
+# If your fork already has a `.gitlab-ci.yml`, do NOT let this file replace
+# it — rename this one to e.g. `.gitlab-ci-hydro.yml` and pull it in with:
+#
+#   include:
+#     - local: .gitlab-ci-hydro.yml
+#
+# Tier 1 (this file, every MR): build + golden reference + kernel invariants.
+# Tier 2 (end-to-end, commented skeleton at the bottom): short single-site
+# hydro run compared against golden outputs provided via GitLab artifacts;
+# enable once the reference outputs are uploaded and `create_Fates.sh` is on
+# the runner (LANL internal mirror).
+
+stages:
+  - hydro-unit-tests
+
+default:
+  tags:
+    - ch-fe1
+
+hydro-kernel-tests:
+  stage: hydro-unit-tests
+  script:
+    - '[ -f .fatesdep ] && source .fatesdep || true   # LANL env on ch-fe1; absent elsewhere'
+    - python3 --version
+    - gfortran --version | head -1
+    - cd functional_unit_testing/hydro
+    - python3 build_hydro_f90_objects.py --clean
+    - python3 -m unittest test_hydro_crucial_outputs -v
+    - python3 check_hydro_reference.py --verbose
+  artifacts:
+    name: "hydro_unit_tests_${CI_COMMIT_SHORT_SHA}"
+    paths:
+      - functional_unit_testing/hydro/bench_bld/*.mod
+    expire_in: 1 week
+
+hydro-speed-benchmark:
+  stage: hydro-unit-tests
+  allow_failure: true     # absolute ns are machine-specific; informational until a ratio gate exists
+  script:
+    - '[ -f .fatesdep ] && source .fatesdep || true'
+    - cd functional_unit_testing/hydro
+    - python3 benchmark_speed.py --csv "hydro_speed_${CI_COMMIT_SHORT_SHA}.csv"
+  artifacts:
+    name: "hydro_speed_${CI_COMMIT_SHORT_SHA}"
+    paths:
+      - functional_unit_testing/hydro/hydro_speed_${CI_COMMIT_SHORT_SHA}.csv
+    expire_in: 4 weeks
+
+# ---------------------------------------------------------------------------
+# Tier 2 skeleton — NOT functional until the golden end-to-end outputs are
+# available as CI artifacts and create_Fates.sh exists on the runner.
+#
+# Intended policy:
+#   - manual / nightly trigger only; never blocks MRs
+#   - short run (STOP_N small) compared on restart/hydro history variables
+#     with the tolerances in hydro_e2e_spec.json (same semantics as
+#     reference/hydro_reference.json)
+#   - golden outputs uploaded once by a `hydro-reference-run` job (or a
+#     separate reference pipeline); retrieved here via the GitLab API using
+#     HYDRO_BASELINE_JOB_ID
+#
+# hydro-end-to-end:
+#   stage: hydro-unit-tests
+#   when: manual
+#   allow_failure: true
+#   variables:
+#     HYDRO_BASELINE_JOB_ID: ""      # job id whose artifacts hold the golden outputs
+#     HYDRO_E2E_SKIP_BUILD: ""       # set to skip re-running if reusing a prior case
+#   script:
+#     - '[ -f .fatesdep ] && source .fatesdep || true'
+#     - '[ -z "$HYDRO_BASELINE_JOB_ID" ] && { echo "set HYDRO_BASELINE_JOB_ID"; exit 0; }'
+#     - curl --fail --location --header "JOB-TOKEN: $CI_JOB_TOKEN"
+#         "$CI_API_V4_URL/projects/$CI_PROJECT_ID/jobs/$HYDRO_BASELINE_JOB_ID/artifacts"
+#         --output hydro_baseline_artifacts.zip
+#     - unzip -o hydro_baseline_artifacts.zip -d hydro_baseline
+#     - bash create_Fates.sh HydroE2E_$CI_COMMIT_SHORT_SHA "$CI_PROJECT_DIR" "$USER"
+#     - python3 functional_unit_testing/hydro/compare_hydro_outputs.py
+#         hydro_baseline "$CI_PROJECT_DIR/artif" --spec functional_unit_testing/hydro/hydro_e2e_spec.json --verbose
+#   artifacts:
+#     when: always
+#     paths:
+#       - artif/
+#     expire_in: 4 weeks
