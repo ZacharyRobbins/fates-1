@@ -135,6 +135,19 @@ class PhysicalInvariantsTest(unittest.TestCase):
             ftc = self.lib.ftc_from_psi(m, 0.0)
             self.assertGreater(ftc, 0.99)
 
+    def test_psi_min_boundary_min_ftc_weight(self):
+        # At psi -> psi_min, min_ftc_weight should approach 1 (attentuation to min_ftc)
+        for m in MEDIA:
+            # Use a very negative psi near CCH minimum (-15) for soil media
+            w = self.lib.ftcminwt_from_psi(m, -14.9)
+            self.assertGreater(w, 0.95)
+
+    def test_smooth_cch_monotone_th_from_psi(self):
+        # Basic monotonicity check for smooth_cch media (8/9)
+        for m in (8, 9):
+            th = np.array([self.lib.th_from_psi(m, p) for p in self.psi])
+            self.assertTrue(np.all(np.diff(th) >= -1e-8), "th_from_psi not monotone for smooth_cch %d" % m)
+
 
 if __name__ == "__main__":
     unittest.main()
