@@ -34,7 +34,7 @@ RWC_FD = [1.0, 0.958, 0.958, 0.958]
 
 NPTS_THETA = 101
 NPTS_PSI = 201
-PSI_LO, PSI_HI = -10.0, 0.0
+PSI_LO, PSI_HI = -15.0, 0.0
 
 
 def _candidate_libs():
@@ -144,7 +144,7 @@ class HydroLibrary:
         return cap_corr, cap_int, cap_slp
 
     def _build_media(self):
-        n_media = 6
+        n_media = 9
         _suppress_c_stdout(lambda: self.initalloc(n_media, n_media))
 
         def setup():
@@ -169,6 +169,17 @@ class HydroLibrary:
             self._set_wrf(6, VG_TYPE, [1.0e-3, 2.7, 0.65, 0.15])
             self._set_wkf(6, VG_TYPE, [1.0e-3, 2.7, 0.65, 0.15, 0.5])
 
+            # tfs_troot (pmedia=3) — same parameter profile as stem/aroot
+            corr, cint, cslp = self._capillary_params(2)
+            self._set_wrf(7, TFS_TYPE, [0.65, 0.21, -1.228070, 10.0, 0.958, corr, cint, cslp, PM_TROOT])
+            self._set_wkf(7, TFS_TYPE, [-2.25, 4.0])
+
+            # smooth_cch approximations (styp 1 / styp 2) — uses Campbell params as proxy
+            self._set_wrf(8, CCH_TYPE, [0.55, -1.56e-3, 3.0])
+            self._set_wkf(8, CCH_TYPE, [0.55, -1.56e-3, 3.0])
+            self._set_wrf(9, CCH_TYPE, [0.55, -1.56e-3, 3.0])
+            self._set_wkf(9, CCH_TYPE, [0.55, -1.56e-3, 3.0])
+
         _suppress_c_stdout(setup)
 
 
@@ -179,6 +190,9 @@ MEDIA = {
     4: {"name": "tfs_leaf", "wrf": True, "wkf": True, "theta_res": 0.11, "theta_sat": 0.75},
     5: {"name": "tfs_stomata", "wrf": False, "wkf": True, "wrf_alias": 4},
     6: {"name": "vg_soil", "wrf": True, "wkf": True, "theta_res": 0.15, "theta_sat": 0.65},
+    7: {"name": "tfs_troot", "wrf": True, "wkf": True, "theta_res": 0.16, "theta_sat": 0.75},
+    8: {"name": "smooth_cch_soil", "wrf": True, "wkf": True, "theta_res": 0.15, "theta_sat": 0.55, "styp": 1},
+    9: {"name": "smooth_cch_styp2", "wrf": True, "wkf": True, "theta_res": 0.15, "theta_sat": 0.55, "styp": 2},
 }
 
 
