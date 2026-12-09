@@ -369,7 +369,7 @@ contains
     ! If the difference between psi and psi-min is greater than 10MPa
     ! just assume there is no effect of the minimum function (ie weight 0)
     min_ftc_weight = exp(min_ftc_scalar*max(psi_min-psi,-10._r8))
-    dmin_ftc_weight_dpsi = -min_ftc_scalar*exp(min_ftc_scalar*max(psi_min-psi,-10._r8))
+    dmin_ftc_weight_dpsi = -min_ftc_scalar*min_ftc_weight
 
     if(min_ftc_weight>=1.)then
        min_ftc_weight = 1._r8
